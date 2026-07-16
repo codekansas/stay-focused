@@ -1,0 +1,428 @@
+{
+  "schemaVersion": 2,
+  "categories": {
+    "porn": {
+      "configSha256": "ce92a04f69a758bb7a4f8809af2aed51d9d377124d97916b1ed6f8f5d7377fee",
+      "domainCount": 41865,
+      "sha256": "4f66af1745a71242424c0d08d785ba23a78ebcb3831a08043f5ae5cd29065519",
+      "sources": [
+        {
+          "filePath": "pornography-hosts",
+          "format": "hosts",
+          "parsedDomainCount": 61078,
+          "sourceId": "sinfonietta-hostfiles",
+          "url": "https://raw.githubusercontent.com/Sinfonietta/hostfiles/62631ce2ee373595bbc187623aa5bb7f7a1ad534/pornography-hosts"
+        }
+      ]
+    },
+    "gambling": {
+      "configSha256": "073809a7a25cd646158aa7028183159142ba73eb86a620c3f7b263ad421022c2",
+      "domainCount": 33383,
+      "sha256": "5c0196dc038e8dcfbd256bf9df707092e3e7ccf9933e873fa6803a0b84b0cd46",
+      "sources": [
+        {
+          "filePath": "blacklists/gambling/domains",
+          "format": "domains",
+          "parsedDomainCount": 32232,
+          "sourceId": "ut1-blacklists",
+          "url": "https://raw.githubusercontent.com/olbat/ut1-blacklists/0449ec943d7320c50176110f880cc7a02cc3af60/blacklists/gambling/domains"
+        },
+        {
+          "filePath": "gambling-hosts",
+          "format": "hosts",
+          "parsedDomainCount": 2642,
+          "sourceId": "sinfonietta-hostfiles",
+          "url": "https://raw.githubusercontent.com/Sinfonietta/hostfiles/62631ce2ee373595bbc187623aa5bb7f7a1ad534/gambling-hosts"
+        }
+      ]
+    },
+    "dating": {
+      "configSha256": "57b5bd258b5eff0c62c9569956af0bb4f5a06fa089650cac90620825dc2c8d95",
+      "domainCount": 6505,
+      "sha256": "8af6217e5dfa72c05dd61f5252242e75dea05c928188cc75c7a77a8849722ac9",
+      "sources": [
+        {
+          "filePath": "blacklists/dating/domains",
+          "format": "domains",
+          "parsedDomainCount": 6501,
+          "sourceId": "ut1-blacklists",
+          "url": "https://raw.githubusercontent.com/olbat/ut1-blacklists/0449ec943d7320c50176110f880cc7a02cc3af60/blacklists/dating/domains"
+        },
+        {
+          "filePath": "services/tinder",
+          "format": "domains",
+          "parsedDomainCount": 3,
+          "sourceId": "nextdns-services",
+          "url": "https://raw.githubusercontent.com/nextdns/services/4b73ad9798dc4f75842c9e21c1c45b04be524412/services/tinder"
+        }
+      ]
+    },
+    "piracy": {
+      "configSha256": "9e551ef77325cdc388899d0a9a5d0c24c9acfc190866cbdaf088f36f8b0b7f04",
+      "domainCount": 2915,
+      "sha256": "206095e54bc6d947cb35136b2b3590ec66cb6c4637a6153c866a97298cbe9488",
+      "sources": [
+        {
+          "filePath": "dht-bootstrap-nodes",
+          "format": "domains",
+          "parsedDomainCount": 5,
+          "sourceId": "nextdns-piracy",
+          "url": "https://raw.githubusercontent.com/nextdns/piracy-blocklists/ba633781c489f976b330e4f9e16a3eeaa828c210/dht-bootstrap-nodes"
+        },
+        {
+          "filePath": "file-hosting",
+          "format": "domains",
+          "parsedDomainCount": 110,
+          "sourceId": "nextdns-piracy",
+          "url": "https://raw.githubusercontent.com/nextdns/piracy-blocklists/ba633781c489f976b330e4f9e16a3eeaa828c210/file-hosting"
+        },
+        {
+          "filePath": "proxies",
+          "format": "domains",
+          "parsedDomainCount": 41,
+          "sourceId": "nextdns-piracy",
+          "url": "https://raw.githubusercontent.com/nextdns/piracy-blocklists/ba633781c489f976b330e4f9e16a3eeaa828c210/proxies"
+        },
+        {
+          "filePath": "streaming-audio",
+          "format": "domains",
+          "parsedDomainCount": 65,
+          "sourceId": "nextdns-piracy",
+          "url": "https://raw.githubusercontent.com/nextdns/piracy-blocklists/ba633781c489f976b330e4f9e16a3eeaa828c210/streaming-audio"
+        },
+        {
+          "filePath": "streaming-video",
+          "format": "domains",
+          "parsedDomainCount": 1085,
+          "sourceId": "nextdns-piracy",
+          "url": "https://raw.githubusercontent.com/nextdns/piracy-blocklists/ba633781c489f976b330e4f9e16a3eeaa828c210/streaming-video"
+        },
+        {
+          "filePath": "torrent-clients",
+          "format": "domains",
+          "parsedDomainCount": 31,
+          "sourceId": "nextdns-piracy",
+          "url": "https://raw.githubusercontent.com/nextdns/piracy-blocklists/ba633781c489f976b330e4f9e16a3eeaa828c210/torrent-clients"
+        },
+        {
+          "filePath": "torrent-trackers",
+          "format": "domains",
+          "parsedDomainCount": 351,
+          "sourceId": "nextdns-piracy",
+          "url": "https://raw.githubusercontent.com/nextdns/piracy-blocklists/ba633781c489f976b330e4f9e16a3eeaa828c210/torrent-trackers"
+        },
+        {
+          "filePath": "torrent-websites",
+          "format": "domains",
+          "parsedDomainCount": 1265,
+          "sourceId": "nextdns-piracy",
+          "url": "https://raw.githubusercontent.com/nextdns/piracy-blocklists/ba633781c489f976b330e4f9e16a3eeaa828c210/torrent-websites"
+        },
+        {
+          "filePath": "usenet",
+          "format": "domains",
+          "parsedDomainCount": 12,
+          "sourceId": "nextdns-piracy",
+          "url": "https://raw.githubusercontent.com/nextdns/piracy-blocklists/ba633781c489f976b330e4f9e16a3eeaa828c210/usenet"
+        },
+        {
+          "filePath": "warez",
+          "format": "domains",
+          "parsedDomainCount": 133,
+          "sourceId": "nextdns-piracy",
+          "url": "https://raw.githubusercontent.com/nextdns/piracy-blocklists/ba633781c489f976b330e4f9e16a3eeaa828c210/warez"
+        }
+      ]
+    },
+    "social-networks": {
+      "configSha256": "0652a4c1e13ffb054bb33f7be91a85a359d8a0369e841ccfe1f3abff24805f5c",
+      "domainCount": 923,
+      "sha256": "327baff38628b2096820b3db0d84dbdf990ddffd2641bb1422c5c813d0b247d7",
+      "sources": [
+        {
+          "filePath": "blacklists/social_networks/domains",
+          "format": "domains",
+          "parsedDomainCount": 715,
+          "sourceId": "ut1-blacklists",
+          "url": "https://raw.githubusercontent.com/olbat/ut1-blacklists/0449ec943d7320c50176110f880cc7a02cc3af60/blacklists/social_networks/domains"
+        },
+        {
+          "filePath": "services/9gag",
+          "format": "domains",
+          "parsedDomainCount": 2,
+          "sourceId": "nextdns-services",
+          "url": "https://raw.githubusercontent.com/nextdns/services/4b73ad9798dc4f75842c9e21c1c45b04be524412/services/9gag"
+        },
+        {
+          "filePath": "services/bereal",
+          "format": "domains",
+          "parsedDomainCount": 2,
+          "sourceId": "nextdns-services",
+          "url": "https://raw.githubusercontent.com/nextdns/services/4b73ad9798dc4f75842c9e21c1c45b04be524412/services/bereal"
+        },
+        {
+          "filePath": "services/facebook",
+          "format": "domains",
+          "parsedDomainCount": 9,
+          "sourceId": "nextdns-services",
+          "url": "https://raw.githubusercontent.com/nextdns/services/4b73ad9798dc4f75842c9e21c1c45b04be524412/services/facebook"
+        },
+        {
+          "filePath": "services/instagram",
+          "format": "domains",
+          "parsedDomainCount": 2,
+          "sourceId": "nextdns-services",
+          "url": "https://raw.githubusercontent.com/nextdns/services/4b73ad9798dc4f75842c9e21c1c45b04be524412/services/instagram"
+        },
+        {
+          "filePath": "services/mastodon",
+          "format": "domains",
+          "parsedDomainCount": 51,
+          "sourceId": "nextdns-services",
+          "url": "https://raw.githubusercontent.com/nextdns/services/4b73ad9798dc4f75842c9e21c1c45b04be524412/services/mastodon"
+        },
+        {
+          "filePath": "services/pinterest",
+          "format": "domains",
+          "parsedDomainCount": 49,
+          "sourceId": "nextdns-services",
+          "url": "https://raw.githubusercontent.com/nextdns/services/4b73ad9798dc4f75842c9e21c1c45b04be524412/services/pinterest"
+        },
+        {
+          "filePath": "services/reddit",
+          "format": "domains",
+          "parsedDomainCount": 5,
+          "sourceId": "nextdns-services",
+          "url": "https://raw.githubusercontent.com/nextdns/services/4b73ad9798dc4f75842c9e21c1c45b04be524412/services/reddit"
+        },
+        {
+          "filePath": "services/snapchat",
+          "format": "domains",
+          "parsedDomainCount": 10,
+          "sourceId": "nextdns-services",
+          "url": "https://raw.githubusercontent.com/nextdns/services/4b73ad9798dc4f75842c9e21c1c45b04be524412/services/snapchat"
+        },
+        {
+          "filePath": "services/tiktok",
+          "format": "domains",
+          "parsedDomainCount": 90,
+          "sourceId": "nextdns-services",
+          "url": "https://raw.githubusercontent.com/nextdns/services/4b73ad9798dc4f75842c9e21c1c45b04be524412/services/tiktok"
+        },
+        {
+          "filePath": "services/tumblr",
+          "format": "domains",
+          "parsedDomainCount": 1,
+          "sourceId": "nextdns-services",
+          "url": "https://raw.githubusercontent.com/nextdns/services/4b73ad9798dc4f75842c9e21c1c45b04be524412/services/tumblr"
+        },
+        {
+          "filePath": "services/twitter",
+          "format": "domains",
+          "parsedDomainCount": 7,
+          "sourceId": "nextdns-services",
+          "url": "https://raw.githubusercontent.com/nextdns/services/4b73ad9798dc4f75842c9e21c1c45b04be524412/services/twitter"
+        },
+        {
+          "filePath": "services/vk",
+          "format": "domains",
+          "parsedDomainCount": 8,
+          "sourceId": "nextdns-services",
+          "url": "https://raw.githubusercontent.com/nextdns/services/4b73ad9798dc4f75842c9e21c1c45b04be524412/services/vk"
+        }
+      ]
+    },
+    "gaming": {
+      "configSha256": "69106fd19de6b8eb208154833c98a0024f5579a6c231a28cbdbf338eb7960732",
+      "domainCount": 33654,
+      "sha256": "66f2b85a04931b896584de06d36bb00411f2aba9da9802b580468a1e76fcb873",
+      "sources": [
+        {
+          "filePath": "blacklists/games/domains",
+          "format": "domains",
+          "parsedDomainCount": 33646,
+          "sourceId": "ut1-blacklists",
+          "url": "https://raw.githubusercontent.com/olbat/ut1-blacklists/0449ec943d7320c50176110f880cc7a02cc3af60/blacklists/games/domains"
+        },
+        {
+          "filePath": "services/blizzard",
+          "format": "domains",
+          "parsedDomainCount": 2,
+          "sourceId": "nextdns-services",
+          "url": "https://raw.githubusercontent.com/nextdns/services/4b73ad9798dc4f75842c9e21c1c45b04be524412/services/blizzard"
+        },
+        {
+          "filePath": "services/fortnite",
+          "format": "domains",
+          "parsedDomainCount": 1,
+          "sourceId": "nextdns-services",
+          "url": "https://raw.githubusercontent.com/nextdns/services/4b73ad9798dc4f75842c9e21c1c45b04be524412/services/fortnite"
+        },
+        {
+          "filePath": "services/leagueoflegends",
+          "format": "domains",
+          "parsedDomainCount": 2,
+          "sourceId": "nextdns-services",
+          "url": "https://raw.githubusercontent.com/nextdns/services/4b73ad9798dc4f75842c9e21c1c45b04be524412/services/leagueoflegends"
+        },
+        {
+          "filePath": "services/minecraft",
+          "format": "domains",
+          "parsedDomainCount": 3,
+          "sourceId": "nextdns-services",
+          "url": "https://raw.githubusercontent.com/nextdns/services/4b73ad9798dc4f75842c9e21c1c45b04be524412/services/minecraft"
+        },
+        {
+          "filePath": "services/playstation-network",
+          "format": "domains",
+          "parsedDomainCount": 1,
+          "sourceId": "nextdns-services",
+          "url": "https://raw.githubusercontent.com/nextdns/services/4b73ad9798dc4f75842c9e21c1c45b04be524412/services/playstation-network"
+        },
+        {
+          "filePath": "services/roblox",
+          "format": "domains",
+          "parsedDomainCount": 2,
+          "sourceId": "nextdns-services",
+          "url": "https://raw.githubusercontent.com/nextdns/services/4b73ad9798dc4f75842c9e21c1c45b04be524412/services/roblox"
+        },
+        {
+          "filePath": "services/steam",
+          "format": "domains",
+          "parsedDomainCount": 12,
+          "sourceId": "nextdns-services",
+          "url": "https://raw.githubusercontent.com/nextdns/services/4b73ad9798dc4f75842c9e21c1c45b04be524412/services/steam"
+        },
+        {
+          "filePath": "services/xboxlive",
+          "format": "domains",
+          "parsedDomainCount": 1,
+          "sourceId": "nextdns-services",
+          "url": "https://raw.githubusercontent.com/nextdns/services/4b73ad9798dc4f75842c9e21c1c45b04be524412/services/xboxlive"
+        }
+      ]
+    },
+    "video-streaming": {
+      "configSha256": "01bd471d954711a7373771dd0f75b5ca40bcad1d373fef504b7b7240c3b68510",
+      "domainCount": 1235,
+      "sha256": "ce485bb0f5fbafabcac416f20515a4368a72142ba91dbb3c6b4b863c8e7ac937",
+      "sources": [
+        {
+          "filePath": "streaming-video",
+          "format": "domains",
+          "parsedDomainCount": 1085,
+          "sourceId": "nextdns-piracy",
+          "url": "https://raw.githubusercontent.com/nextdns/piracy-blocklists/ba633781c489f976b330e4f9e16a3eeaa828c210/streaming-video"
+        },
+        {
+          "filePath": "services/dailymotion",
+          "format": "domains",
+          "parsedDomainCount": 3,
+          "sourceId": "nextdns-services",
+          "url": "https://raw.githubusercontent.com/nextdns/services/4b73ad9798dc4f75842c9e21c1c45b04be524412/services/dailymotion"
+        },
+        {
+          "filePath": "services/disneyplus",
+          "format": "domains",
+          "parsedDomainCount": 6,
+          "sourceId": "nextdns-services",
+          "url": "https://raw.githubusercontent.com/nextdns/services/4b73ad9798dc4f75842c9e21c1c45b04be524412/services/disneyplus"
+        },
+        {
+          "filePath": "services/hbomax",
+          "format": "domains",
+          "parsedDomainCount": 2,
+          "sourceId": "nextdns-services",
+          "url": "https://raw.githubusercontent.com/nextdns/services/4b73ad9798dc4f75842c9e21c1c45b04be524412/services/hbomax"
+        },
+        {
+          "filePath": "services/hulu",
+          "format": "domains",
+          "parsedDomainCount": 1,
+          "sourceId": "nextdns-services",
+          "url": "https://raw.githubusercontent.com/nextdns/services/4b73ad9798dc4f75842c9e21c1c45b04be524412/services/hulu"
+        },
+        {
+          "filePath": "services/netflix",
+          "format": "domains",
+          "parsedDomainCount": 6,
+          "sourceId": "nextdns-services",
+          "url": "https://raw.githubusercontent.com/nextdns/services/4b73ad9798dc4f75842c9e21c1c45b04be524412/services/netflix"
+        },
+        {
+          "filePath": "services/primevideo",
+          "format": "domains",
+          "parsedDomainCount": 2,
+          "sourceId": "nextdns-services",
+          "url": "https://raw.githubusercontent.com/nextdns/services/4b73ad9798dc4f75842c9e21c1c45b04be524412/services/primevideo"
+        },
+        {
+          "filePath": "services/tiktok",
+          "format": "domains",
+          "parsedDomainCount": 90,
+          "sourceId": "nextdns-services",
+          "url": "https://raw.githubusercontent.com/nextdns/services/4b73ad9798dc4f75842c9e21c1c45b04be524412/services/tiktok"
+        },
+        {
+          "filePath": "services/twitch",
+          "format": "domains",
+          "parsedDomainCount": 7,
+          "sourceId": "nextdns-services",
+          "url": "https://raw.githubusercontent.com/nextdns/services/4b73ad9798dc4f75842c9e21c1c45b04be524412/services/twitch"
+        },
+        {
+          "filePath": "services/vimeo",
+          "format": "domains",
+          "parsedDomainCount": 4,
+          "sourceId": "nextdns-services",
+          "url": "https://raw.githubusercontent.com/nextdns/services/4b73ad9798dc4f75842c9e21c1c45b04be524412/services/vimeo"
+        },
+        {
+          "filePath": "services/youtube",
+          "format": "domains",
+          "parsedDomainCount": 17,
+          "sourceId": "nextdns-services",
+          "url": "https://raw.githubusercontent.com/nextdns/services/4b73ad9798dc4f75842c9e21c1c45b04be524412/services/youtube"
+        }
+      ]
+    }
+  },
+  "sources": {
+    "nextdns-piracy": {
+      "id": "nextdns-piracy",
+      "name": "NextDNS Piracy Blocklists",
+      "homepage": "https://github.com/nextdns/piracy-blocklists",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/nextdns/piracy-blocklists/blob/ba633781c489f976b330e4f9e16a3eeaa828c210/LICENSE",
+      "repository": "nextdns/piracy-blocklists",
+      "revision": "ba633781c489f976b330e4f9e16a3eeaa828c210"
+    },
+    "nextdns-services": {
+      "id": "nextdns-services",
+      "name": "NextDNS Service Domains",
+      "homepage": "https://github.com/nextdns/services",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/nextdns/services/blob/4b73ad9798dc4f75842c9e21c1c45b04be524412/LICENSE",
+      "repository": "nextdns/services",
+      "revision": "4b73ad9798dc4f75842c9e21c1c45b04be524412"
+    },
+    "sinfonietta-hostfiles": {
+      "id": "sinfonietta-hostfiles",
+      "name": "Sinfonietta Hostfiles",
+      "homepage": "https://github.com/Sinfonietta/hostfiles",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/Sinfonietta/hostfiles/blob/62631ce2ee373595bbc187623aa5bb7f7a1ad534/LICENSE",
+      "repository": "Sinfonietta/hostfiles",
+      "revision": "62631ce2ee373595bbc187623aa5bb7f7a1ad534"
+    },
+    "ut1-blacklists": {
+      "id": "ut1-blacklists",
+      "name": "UT1 Blacklists",
+      "homepage": "https://github.com/olbat/ut1-blacklists",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "repository": "olbat/ut1-blacklists",
+      "revision": "0449ec943d7320c50176110f880cc7a02cc3af60"
+    }
+  }
+}

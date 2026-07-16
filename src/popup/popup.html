@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Stay Focused</title>
+    <link rel="stylesheet" href="../styles/base.css">
+    <link rel="stylesheet" href="popup.css">
+  </head>
+  <body>
+    <header class="popup-header">
+      <div class="brand">
+        <img src="../../icons/mark.svg" alt="">
+        <span>Stay Focused</span>
+      </div>
+      <span class="popup-header__edition">01</span>
+    </header>
+
+    <main>
+      <section class="state" aria-labelledby="state-title">
+        <span id="state-marker" class="state__marker" aria-hidden="true"></span>
+        <p class="eyebrow">Blocking status</p>
+        <h1 id="state-title">Active</h1>
+        <p id="pause-remaining" class="state__remaining" aria-live="polite"></p>
+      </section>
+
+      <dl class="metrics">
+        <div>
+          <dt>Domains</dt>
+          <dd id="domain-count">000</dd>
+        </div>
+        <div>
+          <dt>Sets</dt>
+          <dd id="set-count">00</dd>
+        </div>
+      </dl>
+    </main>
+
+    <button id="edit-rules" class="edit-button" type="button">
+      <span>Edit rules</span>
+      <span aria-hidden="true">↗</span>
+    </button>
+
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

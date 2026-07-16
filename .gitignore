@@ -1,0 +1,4 @@
+node_modules/
+output/
+_metadata/
+.DS_Store

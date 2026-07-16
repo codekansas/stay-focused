@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Stay Focused — Rules</title>
+    <link rel="stylesheet" href="../styles/base.css">
+    <link rel="stylesheet" href="options.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="options.html" aria-label="Stay Focused rules">
+        <img src="../../icons/mark.svg" alt="">
+        <span>Stay Focused</span>
+      </a>
+      <label class="toggle" for="blocking-enabled">
+        <span class="visually-hidden">Enable blocking</span>
+        <span id="blocking-label" aria-hidden="true">Active</span>
+        <input id="blocking-enabled" type="checkbox" checked>
+        <span class="toggle__track" aria-hidden="true"></span>
+      </label>
+    </header>
+
+    <main>
+      <section class="title-band" aria-labelledby="page-title">
+        <p class="title-band__index">01 / Rules</p>
+        <h1 id="page-title">Choose what<br>doesn’t get through.</h1>
+        <div class="title-band__measure" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="rule-layout">
+        <section class="site-rules" aria-labelledby="sites-title">
+          <header class="section-header">
+            <div>
+              <p class="eyebrow">A / Exact domains</p>
+              <h2 id="sites-title">Blocked sites</h2>
+            </div>
+            <output id="site-count" class="section-count" aria-live="polite">00</output>
+          </header>
+
+          <form id="domain-form" class="domain-form" novalidate>
+            <label class="visually-hidden" for="domain-input">Domain to block</label>
+            <input
+              id="domain-input"
+              name="domain"
+              type="text"
+              inputmode="url"
+              autocomplete="off"
+              placeholder="facebook.com"
+              required
+            >
+            <button type="submit"><span aria-hidden="true">+</span> Add site</button>
+          </form>
+          <p id="form-error" class="form-error" role="alert"></p>
+
+          <ul id="domain-list" class="domain-list" aria-label="Blocked domains"></ul>
+          <div id="empty-sites" class="empty-state">
+            <span class="empty-state__cross" aria-hidden="true"></span>
+            <p>No exact domains</p>
+          </div>
+        </section>
+
+        <section class="category-rules" aria-labelledby="categories-title">
+          <header class="section-header">
+            <div>
+              <p class="eyebrow">B / Curated sets</p>
+              <h2 id="categories-title">Categories</h2>
+            </div>
+            <output id="category-count" class="section-count" aria-live="polite">00</output>
+          </header>
+          <div id="category-list" class="category-list"></div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="footer-bar">
+      <p>Rules stay on this device.</p>
+      <p id="save-status" role="status" aria-live="polite">Ready</p>
+    </footer>
+
+    <script type="module" src="options.js"></script>
+  </body>
+</html>
