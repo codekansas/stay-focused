@@ -1,0 +1,9 @@
+{
+  "name": "com.stayfocused.bridge",
+  "description": "Stay Focused configuration bridge",
+  "path": "/Applications/Stay Focused.app/Contents/Helpers/StayFocusedNativeBridge",
+  "type": "stdio",
+  "allowed_origins": [
+    "chrome-extension://koihkdibnjfhgjdenpbmpbfjejfmedhk/"
+  ]
+}

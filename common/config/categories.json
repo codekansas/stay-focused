@@ -1,0 +1,51 @@
+[
+  {
+    "id": "porn",
+    "label": "Porn",
+    "description": "Blocks adult and pornographic content, including escort sites, Pornhub, and similar domains.",
+    "priority": 70,
+    "dataFile": "porn.txt"
+  },
+  {
+    "id": "gambling",
+    "label": "Gambling",
+    "description": "Blocks gambling content.",
+    "priority": 60,
+    "dataFile": "gambling.txt"
+  },
+  {
+    "id": "dating",
+    "label": "Dating",
+    "description": "Blocks browser access to dating websites and web apps.",
+    "priority": 50,
+    "dataFile": "dating.txt"
+  },
+  {
+    "id": "piracy",
+    "label": "Piracy",
+    "description": "Blocks domains associated with P2P services, copyright-infringing streams, and video hosts used mainly for illegal distribution.",
+    "priority": 40,
+    "dataFile": "piracy.txt"
+  },
+  {
+    "id": "social-networks",
+    "label": "Social Networks",
+    "description": "Blocks social networks such as Facebook, Instagram, TikTok, and Reddit. Messaging apps remain available.",
+    "priority": 30,
+    "dataFile": "social-networks.txt"
+  },
+  {
+    "id": "gaming",
+    "label": "Online Gaming",
+    "description": "Blocks online gaming websites, including Xbox and PlayStation network portals.",
+    "priority": 20,
+    "dataFile": "gaming.txt"
+  },
+  {
+    "id": "video-streaming",
+    "label": "Video Streaming",
+    "description": "Blocks video services, illegal streams, adult video sites, and video-based social networks such as TikTok.",
+    "priority": 10,
+    "dataFile": "video-streaming.txt"
+  }
+]

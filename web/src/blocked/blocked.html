@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Blocked — Stay Focused</title>
+    <link rel="stylesheet" href="../styles/base.css">
+    <link rel="stylesheet" href="blocked.css">
+  </head>
+  <body>
+    <header class="block-header">
+      <div class="brand">
+        <img src="../../icons/mark.svg" alt="">
+        <span>Stay Focused</span>
+      </div>
+      <button id="edit-rules" class="settings-button" type="button" title="Edit blocking rules" aria-label="Edit blocking rules">
+        <span aria-hidden="true">⊕</span>
+      </button>
+    </header>
+
+    <main class="block-layout">
+      <section class="destination" aria-labelledby="block-title">
+        <div class="destination__signal" aria-hidden="true"></div>
+        <p class="eyebrow">Request interrupted</p>
+        <h1 id="block-title">Blocked.</h1>
+        <div class="destination__detail">
+          <p id="hostname">Loading destination…</p>
+          <p id="match-label">Focus rule</p>
+        </div>
+      </section>
+
+      <section class="release" aria-labelledby="release-title">
+        <div class="release__header">
+          <p class="eyebrow">Continuous focus required</p>
+          <p class="release__index">02 / Pause</p>
+        </div>
+        <h2 id="release-title" class="visually-hidden">Pause cooldown</h2>
+        <time id="timer" class="timer" datetime="PT2M">02:00</time>
+        <div class="progress" role="progressbar" aria-label="Pause cooldown" aria-valuemin="0" aria-valuemax="120" aria-valuenow="0">
+          <span id="progress-fill"></span>
+        </div>
+        <p id="focus-status" class="focus-status" role="status" aria-live="polite">Keep this page in focus.</p>
+        <button id="pause-button" class="pause-button" type="button" disabled>
+          <span id="pause-button-label">Pause for 10 minutes</span>
+          <span aria-hidden="true">→</span>
+        </button>
+      </section>
+    </main>
+
+    <footer class="block-footer">
+      <span>One interruption</span>
+      <span id="cooldown-duration-label">2 minutes</span>
+      <span id="pause-duration-label">10-minute release</span>
+    </footer>
+
+    <script type="module" src="blocked.js"></script>
+  </body>
+</html>

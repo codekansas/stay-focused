@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "blockingEnabled": true,
+  "blockedSites": [],
+  "blockedCategories": [],
+  "cooldownSeconds": 120,
+  "pauseSeconds": 600,
+  "upstreamDNSServers": [
+    "1.1.1.1",
+    "1.0.0.1"
+  ]
+}
