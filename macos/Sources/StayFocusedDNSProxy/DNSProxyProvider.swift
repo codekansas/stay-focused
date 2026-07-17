@@ -6,8 +6,10 @@ import StayFocusedPlatform
 
 final class DNSProxyProvider: NEDNSProxyProvider, @unchecked Sendable {
     private let flowQueue = DispatchQueue(label: "com.stayfocused.dns-proxy.flows")
+    private let policyLock = NSLock()
     private var policy: ProviderPolicy?
     private var sessions: [ObjectIdentifier: AnyObject] = [:]
+    private var policyRegistryToken: UUID?
     private let logger = Logger(subsystem: PlatformConstants.dnsProxyBundleIdentifier, category: "provider")
 
     override func startProxy(
@@ -24,7 +26,8 @@ final class DNSProxyProvider: NEDNSProxyProvider, @unchecked Sendable {
                 categoryDirectoryURL: ResourceLocator.categoryListsDirectory()
             )
             try loadedPolicy.validate()
-            policy = loadedPolicy
+            setPolicy(loadedPolicy)
+            policyRegistryToken = LivePolicyRegistry.shared.register(loadedPolicy)
             logger.notice("DNS proxy started")
             completionHandler(nil)
         } catch {
@@ -37,15 +40,17 @@ final class DNSProxyProvider: NEDNSProxyProvider, @unchecked Sendable {
         with reason: NEProviderStopReason,
         completionHandler: @escaping () -> Void
     ) {
+        LivePolicyRegistry.shared.unregister(policyRegistryToken)
+        policyRegistryToken = nil
         flowQueue.sync {
             sessions.removeAll()
-            policy = nil
         }
+        setPolicy(nil)
         completionHandler()
     }
 
     override func handleNewFlow(_ flow: NEAppProxyFlow) -> Bool {
-        guard let policy else {
+        guard let policy = currentPolicy() else {
             return false
         }
 
@@ -82,5 +87,17 @@ final class DNSProxyProvider: NEDNSProxyProvider, @unchecked Sendable {
             return true
         }
         return false
+    }
+
+    private func currentPolicy() -> ProviderPolicy? {
+        policyLock.lock()
+        defer { policyLock.unlock() }
+        return policy
+    }
+
+    private func setPolicy(_ policy: ProviderPolicy?) {
+        policyLock.lock()
+        self.policy = policy
+        policyLock.unlock()
     }
 }

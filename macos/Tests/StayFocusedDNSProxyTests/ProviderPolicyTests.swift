@@ -245,6 +245,149 @@ struct ProviderPolicyTests {
         #expect(!pausedPolicy.shouldBlock(hostname: "linkedin.com"))
     }
 
+    @Test
+    func snapshotPolicyReloadsConfigurationAndRuntimeInPlace() throws {
+        let policy = ProviderPolicy(
+            configuration: StayFocusedConfiguration(
+                blockedSites: ["linkedin.com"],
+                upstreamDNSServers: ["1.1.1.1"]
+            ),
+            runtimeState: RuntimeState(),
+            categoryDirectoryURL: nil
+        )
+
+        try expectBlocked(policy.decision(for: query(name: "linkedin.com")))
+        try policy.update(
+            configuration: StayFocusedConfiguration(
+                blockedSites: ["youtube.com"],
+                upstreamDNSServers: ["9.9.9.9"]
+            ),
+            runtimeState: RuntimeState(
+                pauseUntilEpochSeconds: Date().addingTimeInterval(60).timeIntervalSince1970
+            )
+        )
+
+        #expect(!policy.requiresHostnameInspection())
+        #expect(!policy.shouldBlock(hostname: "youtube.com"))
+        switch policy.decision(for: query(name: "linkedin.com")) {
+        case .forward(let upstreamServers):
+            #expect(upstreamServers == ["9.9.9.9"])
+        case .block:
+            Issue.record("The reloaded policy retained the previous matcher.")
+        }
+
+        try policy.update(
+            configuration: StayFocusedConfiguration(
+                blockedSites: ["youtube.com"],
+                upstreamDNSServers: ["9.9.9.9"]
+            ),
+            runtimeState: RuntimeState()
+        )
+        #expect(policy.requiresHostnameInspection())
+        #expect(policy.shouldBlock(hostname: "www.youtube.com"))
+        try expectBlocked(policy.decision(for: query(name: "youtube.com")))
+    }
+
+    @Test
+    func failedSnapshotPolicyReloadRetainsLastCompleteSnapshot() throws {
+        let policy = ProviderPolicy(
+            configuration: StayFocusedConfiguration(blockedSites: ["linkedin.com"]),
+            runtimeState: RuntimeState(),
+            categoryDirectoryURL: nil
+        )
+        try policy.validate()
+
+        #expect(throws: ProviderPolicyError.missingCategoryResources) {
+            try policy.update(
+                configuration: StayFocusedConfiguration(
+                    blockedSites: ["youtube.com"],
+                    blockedCategories: ["video-streaming"]
+                ),
+                runtimeState: RuntimeState(
+                    pauseUntilEpochSeconds: Date().addingTimeInterval(60).timeIntervalSince1970
+                )
+            )
+        }
+
+        #expect(policy.requiresHostnameInspection())
+        #expect(policy.shouldBlock(hostname: "linkedin.com"))
+        #expect(!policy.shouldBlock(hostname: "youtube.com"))
+    }
+
+    @Test
+    func concurrentSnapshotPolicyReloadsNeverExposeTornState() async throws {
+        let pausedRuntimeState = RuntimeState(
+            pauseUntilEpochSeconds: Date().addingTimeInterval(300).timeIntervalSince1970
+        )
+        let firstConfiguration = StayFocusedConfiguration(
+            blockedSites: ["linkedin.com"],
+            upstreamDNSServers: ["1.1.1.1"]
+        )
+        let secondConfiguration = StayFocusedConfiguration(
+            blockedSites: ["youtube.com"],
+            upstreamDNSServers: ["9.9.9.9"]
+        )
+        let policy = ProviderPolicy(
+            configuration: firstConfiguration,
+            runtimeState: pausedRuntimeState,
+            categoryDirectoryURL: nil
+        )
+        let linkedinQuery = query(name: "linkedin.com")
+        let youtubeQuery = query(name: "youtube.com")
+
+        try await withThrowingTaskGroup(of: Void.self) { group in
+            group.addTask {
+                for updateIdx in 0..<5_000 {
+                    if updateIdx.isMultiple(of: 2) {
+                        try policy.update(
+                            configuration: firstConfiguration,
+                            runtimeState: pausedRuntimeState
+                        )
+                    } else {
+                        try policy.update(
+                            configuration: secondConfiguration,
+                            runtimeState: RuntimeState()
+                        )
+                    }
+                    if updateIdx.isMultiple(of: 32) {
+                        await Task.yield()
+                    }
+                }
+            }
+
+            for _ in 0..<4 {
+                group.addTask {
+                    for readIdx in 0..<5_000 {
+                        switch policy.decision(for: linkedinQuery) {
+                        case .block:
+                            throw AtomicityFailure.oldDomainBlockedWithoutItsPause
+                        case .forward(let upstreamServers):
+                            guard upstreamServers == ["1.1.1.1"]
+                                || upstreamServers == ["9.9.9.9"]
+                            else {
+                                throw AtomicityFailure.unexpectedUpstreamServers
+                            }
+                        }
+
+                        switch policy.decision(for: youtubeQuery) {
+                        case .block:
+                            break
+                        case .forward(let upstreamServers):
+                            guard upstreamServers == ["1.1.1.1"] else {
+                                throw AtomicityFailure.newDomainForwardedWithItsUpstream
+                            }
+                        }
+                        if readIdx.isMultiple(of: 32) {
+                            await Task.yield()
+                        }
+                    }
+                }
+            }
+
+            try await group.waitForAll()
+        }
+    }
+
     private func expectBlocked(_ decision: DNSPolicyDecision) throws {
         switch decision {
         case .block(let response):
@@ -278,5 +421,11 @@ struct ProviderPolicyTests {
             withIntermediateDirectories: true
         )
         return url
+    }
+
+    private enum AtomicityFailure: Error {
+        case newDomainForwardedWithItsUpstream
+        case oldDomainBlockedWithoutItsPause
+        case unexpectedUpstreamServers
     }
 }

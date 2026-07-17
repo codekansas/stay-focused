@@ -28,13 +28,18 @@ final class ProviderPolicy: @unchecked Sendable {
     private struct Snapshot {
         let configuration: StayFocusedConfiguration
         let matcher: DomainMatcher
+        let runtimeState: RuntimeState?
         let fileSignature: FileSignature
+    }
+
+    private struct FixedBootstrap {
+        let configuration: StayFocusedConfiguration
+        let runtimeState: RuntimeState
     }
 
     private let configurationStore: ConfigurationStore?
     private let runtimeStateStore: RuntimeStateStore?
-    private let fixedConfiguration: StayFocusedConfiguration?
-    private let fixedRuntimeState: RuntimeState?
+    private let fixedBootstrap: FixedBootstrap?
     private let categoryDirectoryURL: URL?
     private let lock = NSLock()
     private var cachedSnapshot: Snapshot?
@@ -48,8 +53,7 @@ final class ProviderPolicy: @unchecked Sendable {
     ) {
         self.configurationStore = configurationStore
         self.runtimeStateStore = runtimeStateStore
-        fixedConfiguration = nil
-        fixedRuntimeState = nil
+        fixedBootstrap = nil
         self.categoryDirectoryURL = categoryDirectoryURL
     }
 
@@ -60,9 +64,32 @@ final class ProviderPolicy: @unchecked Sendable {
     ) {
         configurationStore = nil
         runtimeStateStore = nil
-        fixedConfiguration = configuration
-        fixedRuntimeState = runtimeState
+        fixedBootstrap = FixedBootstrap(
+            configuration: configuration,
+            runtimeState: runtimeState
+        )
         self.categoryDirectoryURL = categoryDirectoryURL
+    }
+
+    func update(
+        configuration: StayFocusedConfiguration,
+        runtimeState: RuntimeState
+    ) throws {
+        precondition(
+            fixedBootstrap != nil,
+            "Only fixed-bootstrap policies support in-place updates."
+        )
+        // Category expansion can load large bundled lists. Build an immutable
+        // replacement before briefly publishing it to packet-processing threads.
+        let snapshot = try makeSnapshot(
+            configuration: configuration,
+            runtimeState: runtimeState,
+            fileSignature: FileSignature(modificationDate: nil, size: nil)
+        )
+        lock.lock()
+        defer { lock.unlock() }
+        cachedSnapshot = snapshot
+        failedReloadSignature = nil
     }
 
     func validate() throws {
@@ -73,7 +100,7 @@ final class ProviderPolicy: @unchecked Sendable {
         do {
             let snapshot = try snapshot()
             return snapshot.configuration.blockingEnabled
-                && !isPaused()
+                && !isPaused(snapshot: snapshot)
                 && !snapshot.matcher.domains.isEmpty
         } catch {
             logger.error("Policy loading failed; enabling fail-closed inspection: \(error.localizedDescription, privacy: .public)")
@@ -85,7 +112,7 @@ final class ProviderPolicy: @unchecked Sendable {
         do {
             let snapshot = try snapshot()
             return snapshot.configuration.blockingEnabled
-                && !isPaused()
+                && !isPaused(snapshot: snapshot)
                 && snapshot.matcher.matches(hostname)
         } catch {
             logger.error("Policy loading failed; blocking inspected hostname: \(error.localizedDescription, privacy: .public)")
@@ -108,7 +135,7 @@ final class ProviderPolicy: @unchecked Sendable {
         guard snapshot.configuration.blockingEnabled else {
             return .forward(upstreamServers: upstreamServers)
         }
-        if isPaused() {
+        if isPaused(snapshot: snapshot) {
             return .forward(upstreamServers: upstreamServers)
         }
 
@@ -124,8 +151,8 @@ final class ProviderPolicy: @unchecked Sendable {
         }
     }
 
-    private func isPaused() -> Bool {
-        fixedRuntimeState?.isPaused()
+    private func isPaused(snapshot: Snapshot) -> Bool {
+        snapshot.runtimeState?.isPaused()
             ?? (try? runtimeStateStore?.load().isPaused())
             ?? false
     }
@@ -134,12 +161,13 @@ final class ProviderPolicy: @unchecked Sendable {
         lock.lock()
         defer { lock.unlock() }
 
-        if let fixedConfiguration {
+        if let fixedBootstrap {
             if let cachedSnapshot {
                 return cachedSnapshot
             }
             let snapshot = try makeSnapshot(
-                configuration: fixedConfiguration,
+                configuration: fixedBootstrap.configuration,
+                runtimeState: fixedBootstrap.runtimeState,
                 fileSignature: FileSignature(modificationDate: nil, size: nil)
             )
             cachedSnapshot = snapshot
@@ -168,6 +196,7 @@ final class ProviderPolicy: @unchecked Sendable {
             let configuration = try configurationStore.load()
             let snapshot = try makeSnapshot(
                 configuration: configuration,
+                runtimeState: nil,
                 fileSignature: fileSignature
             )
             cachedSnapshot = snapshot
@@ -189,6 +218,7 @@ final class ProviderPolicy: @unchecked Sendable {
 
     private func makeSnapshot(
         configuration: StayFocusedConfiguration,
+        runtimeState: RuntimeState?,
         fileSignature: FileSignature
     ) throws -> Snapshot {
         var blockedDomains = Set(configuration.blockedSites)
@@ -203,6 +233,7 @@ final class ProviderPolicy: @unchecked Sendable {
         return Snapshot(
             configuration: configuration,
             matcher: DomainMatcher(domains: Array(blockedDomains)),
+            runtimeState: runtimeState,
             fileSignature: fileSignature
         )
     }
