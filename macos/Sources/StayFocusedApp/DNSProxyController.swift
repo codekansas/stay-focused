@@ -1,6 +1,7 @@
 import Combine
 import Foundation
 import NetworkExtension
+import OSLog
 import StayFocusedCore
 import StayFocusedPlatform
 import SystemExtensions
@@ -50,6 +51,9 @@ final class DNSProxyController: ObservableObject {
     private var monitorTask: Task<Void, Never>?
     private var isSynchronizingSnapshot = false
     private var snapshotSynchronizationGeneration = 0
+    private var lastAppliedLivePolicySnapshot: DNSProxyBootstrapConfiguration?
+    private let policySnapshotClient = PolicySnapshotClient()
+    private let logger = Logger(subsystem: PlatformConstants.appBundleIdentifier, category: "policy-sync")
 
     init(monitoringIntervalSeconds: TimeInterval? = 1) {
         if let monitoringIntervalSeconds {
@@ -243,18 +247,12 @@ final class DNSProxyController: ObservableObject {
                     return
                 }
 
-                let providerProtocol = self.manager.providerProtocol ?? NEDNSProxyProviderProtocol()
-                providerProtocol.providerBundleIdentifier = PlatformConstants.dnsProxyBundleIdentifier
                 do {
-                    providerProtocol.providerConfiguration = try bootstrapConfiguration
-                        .providerConfiguration()
+                    try self.applyDNSProxyConfiguration(bootstrapConfiguration)
                 } catch {
                     self.state = .failed(Self.diagnosticDescription(for: error))
                     return
                 }
-                self.manager.providerProtocol = providerProtocol
-                self.manager.localizedDescription = "Stay Focused"
-                self.manager.isEnabled = true
                 self.manager.saveToPreferences { error in
                     Task { @MainActor [weak self] in
                         guard let self else {
@@ -271,6 +269,17 @@ final class DNSProxyController: ObservableObject {
                 }
             }
         }
+    }
+
+    private func applyDNSProxyConfiguration(
+        _ bootstrapConfiguration: DNSProxyBootstrapConfiguration
+    ) throws {
+        let providerProtocol = manager.providerProtocol ?? NEDNSProxyProviderProtocol()
+        providerProtocol.providerBundleIdentifier = PlatformConstants.dnsProxyBundleIdentifier
+        providerProtocol.providerConfiguration = try bootstrapConfiguration.providerConfiguration()
+        manager.providerProtocol = providerProtocol
+        manager.localizedDescription = "Stay Focused"
+        manager.isEnabled = true
     }
 
     private func configureAndEnableContentFilter(
@@ -297,9 +306,15 @@ final class DNSProxyController: ObservableObject {
                 }
                 self.contentFilterManager.saveToPreferences { error in
                     Task { @MainActor [weak self] in
-                        self?.state = error.map {
-                            .failed(Self.diagnosticDescription(for: $0))
-                        } ?? .enabled
+                        guard let self else {
+                            return
+                        }
+                        if let error {
+                            self.state = .failed(Self.diagnosticDescription(for: error))
+                            return
+                        }
+                        self.pushLivePolicySnapshot(bootstrapConfiguration)
+                        self.state = .enabled
                     }
                 }
             }
@@ -420,7 +435,10 @@ final class DNSProxyController: ObservableObject {
                     || !self.contentFilterManager.isEnabled
                     || currentConfiguration != desiredConfiguration
                 else {
-                    self.finishSnapshotSynchronization(generation: generation)
+                    self.synchronizeLivePolicySnapshot(
+                        desiredConfiguration,
+                        generation: generation
+                    )
                     return
                 }
 
@@ -440,9 +458,16 @@ final class DNSProxyController: ObservableObject {
                         else {
                             return
                         }
-                        self.finishSnapshotSynchronization(
-                            generation: generation,
-                            error: error
+                        if let error {
+                            self.finishSnapshotSynchronization(
+                                generation: generation,
+                                error: error
+                            )
+                            return
+                        }
+                        self.synchronizeLivePolicySnapshot(
+                            desiredConfiguration,
+                            generation: generation
                         )
                     }
                 }
@@ -466,6 +491,52 @@ final class DNSProxyController: ObservableObject {
     private func invalidateSnapshotSynchronization() {
         snapshotSynchronizationGeneration &+= 1
         isSynchronizingSnapshot = false
+        lastAppliedLivePolicySnapshot = nil
+    }
+
+    private func synchronizeLivePolicySnapshot(
+        _ bootstrapConfiguration: DNSProxyBootstrapConfiguration,
+        generation: Int
+    ) {
+        guard lastAppliedLivePolicySnapshot != bootstrapConfiguration else {
+            finishSnapshotSynchronization(generation: generation)
+            return
+        }
+        pushLivePolicySnapshot(bootstrapConfiguration) { [weak self] error in
+            Task { @MainActor [weak self] in
+                guard let self,
+                      self.snapshotSynchronizationGeneration == generation
+                else {
+                    return
+                }
+                if let error {
+                    self.logger.error(
+                        "Live policy update deferred: \(Self.diagnosticDescription(for: error), privacy: .public)"
+                    )
+                }
+                // Persisted provider preferences remain authoritative. Retrying on the
+                // next monitor tick lets a briefly restarting provider catch up.
+                self.finishSnapshotSynchronization(generation: generation)
+            }
+        }
+    }
+
+    private func pushLivePolicySnapshot(
+        _ bootstrapConfiguration: DNSProxyBootstrapConfiguration,
+        completion: (@Sendable (Error?) -> Void)? = nil
+    ) {
+        do {
+            try policySnapshotClient.apply(bootstrapConfiguration) { [weak self] error in
+                if error == nil {
+                    Task { @MainActor [weak self] in
+                        self?.lastAppliedLivePolicySnapshot = bootstrapConfiguration
+                    }
+                }
+                completion?(error)
+            }
+        } catch {
+            completion?(error)
+        }
     }
 
     private func currentBootstrapConfiguration() throws -> DNSProxyBootstrapConfiguration {

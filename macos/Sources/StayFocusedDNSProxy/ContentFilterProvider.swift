@@ -11,7 +11,11 @@ final class ContentFilterProvider: NEFilterDataProvider, @unchecked Sendable {
         subsystem: PlatformConstants.dnsProxyBundleIdentifier,
         category: "content-filter"
     )
+    private let policyLock = NSLock()
+    private let activeFlowLock = NSLock()
+    private let activeSocketFlows = NSHashTable<NEFilterSocketFlow>.weakObjects()
     private var policy: ProviderPolicy?
+    private var policyRegistryToken: UUID?
 
     override func startFilter(completionHandler: @escaping (Error?) -> Void) {
         do {
@@ -24,7 +28,10 @@ final class ContentFilterProvider: NEFilterDataProvider, @unchecked Sendable {
                 categoryDirectoryURL: ResourceLocator.categoryListsDirectory()
             )
             try loadedPolicy.validate()
-            policy = loadedPolicy
+            setPolicy(loadedPolicy)
+            policyRegistryToken = LivePolicyRegistry.shared.register(loadedPolicy) { [weak self] in
+                self?.dropActiveSocketFlows()
+            }
             logger.notice("Network content filter started")
             completionHandler(nil)
         } catch {
@@ -39,12 +46,23 @@ final class ContentFilterProvider: NEFilterDataProvider, @unchecked Sendable {
         with reason: NEProviderStopReason,
         completionHandler: @escaping () -> Void
     ) {
-        policy = nil
+        LivePolicyRegistry.shared.unregister(policyRegistryToken)
+        policyRegistryToken = nil
+        setPolicy(nil)
+        activeFlowLock.lock()
+        activeSocketFlows.removeAllObjects()
+        activeFlowLock.unlock()
         completionHandler()
     }
 
     override func handleNewFlow(_ flow: NEFilterFlow) -> NEFilterNewFlowVerdict {
-        guard let policy, policy.requiresHostnameInspection() else {
+        guard let policy = currentPolicy() else {
+            return .allow()
+        }
+        if let socketFlow = flow as? NEFilterSocketFlow {
+            track(socketFlow)
+        }
+        guard policy.requiresHostnameInspection() else {
             return .allow()
         }
 
@@ -85,7 +103,10 @@ final class ContentFilterProvider: NEFilterDataProvider, @unchecked Sendable {
         readBytesStartOffset offset: Int,
         readBytes: Data
     ) -> NEFilterDataVerdict {
-        guard offset == 0, let policy, policy.requiresHostnameInspection() else {
+        guard offset == 0,
+              let policy = currentPolicy(),
+              policy.requiresHostnameInspection()
+        else {
             return .allow()
         }
 
@@ -141,5 +162,32 @@ final class ContentFilterProvider: NEFilterDataProvider, @unchecked Sendable {
             return nil
         }
         return port.rawValue
+    }
+
+    private func currentPolicy() -> ProviderPolicy? {
+        policyLock.lock()
+        defer { policyLock.unlock() }
+        return policy
+    }
+
+    private func setPolicy(_ policy: ProviderPolicy?) {
+        policyLock.lock()
+        self.policy = policy
+        policyLock.unlock()
+    }
+
+    private func track(_ flow: NEFilterSocketFlow) {
+        activeFlowLock.lock()
+        activeSocketFlows.add(flow)
+        activeFlowLock.unlock()
+    }
+
+    private func dropActiveSocketFlows() {
+        activeFlowLock.lock()
+        let flows = activeSocketFlows.allObjects
+        activeFlowLock.unlock()
+        for flow in flows {
+            update(flow, using: .drop(), for: .any)
+        }
     }
 }
