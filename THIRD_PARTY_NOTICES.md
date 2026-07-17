@@ -1,10 +1,10 @@
 # Third-party category data
 
-The category snapshots in `data/categories/` and the derived declarative rules
-in `rules/` combine the pinned sources below. The build normalizes hostnames to
-ASCII, removes invalid and duplicate entries, removes explicitly excluded
-messaging domains, and removes a child hostname only when its parent is already
-present.
+The category snapshots in `common/categories/` and the derived declarative
+rules in `web/rules/` combine the pinned sources below. The build normalizes
+hostnames to ASCII, removes invalid and duplicate entries, removes explicitly
+excluded messaging domains, and removes a child hostname only when its parent
+is already present.
 
 ## UT1 Blacklists
 
@@ -14,10 +14,10 @@ present.
 - License: Creative Commons Attribution-ShareAlike 4.0 International
 - License: https://creativecommons.org/licenses/by-sa/4.0/
 
-The complete combined snapshots `data/categories/dating.txt`,
-`data/categories/gambling.txt`, `data/categories/gaming.txt`, and
-`data/categories/social-networks.txt`, together with their corresponding files
-under `rules/`, are adapted databases licensed under CC BY-SA 4.0. This
+The complete combined snapshots `common/categories/dating.txt`,
+`common/categories/gambling.txt`, `common/categories/gaming.txt`, and
+`common/categories/social-networks.txt`, together with their corresponding files
+under `web/rules/`, are adapted databases licensed under CC BY-SA 4.0. This
 ShareAlike designation applies to each complete listed database and ruleset,
 not only to records originating in UT1. UT1 is maintained by Fabrice Prigent at
 Toulouse Capitole University and mirrored by Olivier Mengue.

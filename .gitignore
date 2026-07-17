@@ -1,4 +1,11 @@
 node_modules/
 output/
 _metadata/
+web/node_modules/
+web/output/
+macos/.build/
+macos/build/
+macos/DerivedData/
+macos/*.xcodeproj/
+*.xcuserstate
 .DS_Store

@@ -1,0 +1,112 @@
+name: StayFocused
+options:
+  bundleIdPrefix: com.f3rqd5h37a.stayfocused
+  deploymentTarget:
+    macOS: "15.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    CLANG_ENABLE_MODULES: YES
+    CURRENT_PROJECT_VERSION: 11
+    ENABLE_HARDENED_RUNTIME: YES
+    MACOSX_DEPLOYMENT_TARGET: "15.0"
+    MARKETING_VERSION: 0.1.8
+    SWIFT_STRICT_CONCURRENCY: complete
+    SWIFT_VERSION: 6.0
+targets:
+  StayFocusedCore:
+    type: library.static
+    platform: macOS
+    sources:
+      - Sources/StayFocusedCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.stayfocused.core
+
+  StayFocusedPlatform:
+    type: library.static
+    platform: macOS
+    sources:
+      - Sources/StayFocusedPlatform
+    dependencies:
+      - target: StayFocusedCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.stayfocused.platform
+
+  StayFocusedNativeBridge:
+    type: tool
+    platform: macOS
+    sources:
+      - Sources/StayFocusedNativeBridge
+    dependencies:
+      - target: StayFocusedCore
+      - target: StayFocusedPlatform
+    settings:
+      base:
+        CODE_SIGN_ENTITLEMENTS: Configuration/StayFocusedNativeBridge.entitlements
+        CODE_SIGN_STYLE: Automatic
+        PRODUCT_BUNDLE_IDENTIFIER: com.f3rqd5h37a.stayfocused.bridge
+        PRODUCT_NAME: StayFocusedNativeBridge
+        SKIP_INSTALL: YES
+
+  StayFocusedDNSProxy:
+    type: system-extension
+    platform: macOS
+    sources:
+      - Sources/StayFocusedDNSProxy
+      - path: ../common
+        type: folder
+        buildPhase: resources
+    dependencies:
+      - target: StayFocusedCore
+      - target: StayFocusedPlatform
+    settings:
+      base:
+        CODE_SIGN_ENTITLEMENTS: Configuration/StayFocusedDNSProxy.entitlements
+        CODE_SIGN_STYLE: Automatic
+        ENABLE_APP_SANDBOX: YES
+        INFOPLIST_FILE: Configuration/StayFocusedDNSProxy-Info.plist
+        PRODUCT_BUNDLE_IDENTIFIER: com.f3rqd5h37a.stayfocused.dns-proxy
+        PRODUCT_MODULE_NAME: StayFocusedDNSProxy
+        PRODUCT_NAME: $(PRODUCT_BUNDLE_IDENTIFIER)
+        SKIP_INSTALL: YES
+
+  StayFocusedApp:
+    type: application
+    platform: macOS
+    productName: Stay Focused
+    sources:
+      - Sources/StayFocusedApp
+      - path: ../common
+        type: folder
+        buildPhase: resources
+      - path: Resources
+        buildPhase: resources
+    dependencies:
+      - target: StayFocusedCore
+      - target: StayFocusedPlatform
+      - target: StayFocusedNativeBridge
+        embed: true
+        copy:
+          destination: wrapper
+          subpath: Contents/Helpers
+      - target: StayFocusedDNSProxy
+        embed: true
+    settings:
+      base:
+        CODE_SIGN_ENTITLEMENTS: Configuration/StayFocusedApp.entitlements
+        CODE_SIGN_STYLE: Automatic
+        INFOPLIST_FILE: Configuration/StayFocusedApp-Info.plist
+        PRODUCT_BUNDLE_IDENTIFIER: com.f3rqd5h37a.stayfocused
+        PRODUCT_NAME: Stay Focused
+        SKIP_INSTALL: NO
+schemes:
+  StayFocused:
+    build:
+      targets:
+        StayFocusedApp: all
+    run:
+      config: Debug
+    archive:
+      config: Release

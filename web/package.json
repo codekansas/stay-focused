@@ -1,0 +1,20 @@
+{
+  "name": "stay-focused",
+  "version": "1.1.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "update:categories": "node scripts/update-category-data.mjs",
+    "build:common": "node ../common/scripts/build-web-assets.mjs",
+    "check:common": "node ../common/scripts/build-web-assets.mjs --check",
+    "build:rules": "npm run build:common && node scripts/build-rules.mjs",
+    "check:rules": "node scripts/build-rules.mjs --check",
+    "test": "node --test",
+    "test:e2e": "node tests/extension.e2e.mjs",
+    "check": "npm run check:common && npm run check:rules && npm test"
+  },
+  "devDependencies": {
+    "playwright": "^1.61.1",
+    "tldts": "^7.4.9"
+  }
+}

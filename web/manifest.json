@@ -1,0 +1,91 @@
+{
+  "manifest_version": 3,
+  "name": "Stay Focused",
+  "version": "1.1.1",
+  "description": "Block chosen sites and categories with a deliberate pause cooldown.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxUwOtqRPEb9vmzaqpRObLGwxRP0SxyRTVwGusky3PCr7j/RGWeoNIB+yi4xnSHwBfLx/gDTnjGaqXGKxnZ5JN2935C8Y3pnWwmw9exDc0qq8mNb/PCJm33GK1BQYVYJ9VNNsfHWRcEdLeILTqJdWKf2Y8pKnCY2ce/W4+ItXtxD/vi1zqmsaNGpv2lBHGm9gMHH+9HFqbcGGh1UkSntWw6X0Hh0ZmDXmZy/7UR/UfQQBCjJcyMOFe4xIAwgwa4Y0ceudRtgSlMwwNTQEZwH3QKLCixbEUo3pCAKk5n+zRK6WdWHCBA/3y9v9CaFptDx0SvMbjq/2inMt4GK1doKzGwIDAQAB",
+  "minimum_chrome_version": "116",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_title": "Stay Focused",
+    "default_popup": "src/popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png"
+    }
+  },
+  "background": {
+    "service_worker": "src/background.js",
+    "type": "module"
+  },
+  "options_ui": {
+    "page": "src/options/options.html",
+    "open_in_tab": true
+  },
+  "permissions": [
+    "alarms",
+    "declarativeNetRequestWithHostAccess",
+    "nativeMessaging",
+    "storage",
+    "webNavigation"
+  ],
+  "host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "category_porn",
+        "enabled": false,
+        "path": "rules/porn.json"
+      },
+      {
+        "id": "category_gambling",
+        "enabled": false,
+        "path": "rules/gambling.json"
+      },
+      {
+        "id": "category_dating",
+        "enabled": false,
+        "path": "rules/dating.json"
+      },
+      {
+        "id": "category_piracy",
+        "enabled": false,
+        "path": "rules/piracy.json"
+      },
+      {
+        "id": "category_social_networks",
+        "enabled": false,
+        "path": "rules/social-networks.json"
+      },
+      {
+        "id": "category_gaming",
+        "enabled": false,
+        "path": "rules/gaming.json"
+      },
+      {
+        "id": "category_video_streaming",
+        "enabled": false,
+        "path": "rules/video-streaming.json"
+      }
+    ]
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "src/blocked/blocked.html"
+      ],
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ]
+    }
+  ]
+}
